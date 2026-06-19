@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Launch Instance{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-lg-6">
+        <div class="mb-4">
+            <a href="/" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</a>
+            <h2 class="mt-2">Self-Service Launch</h2>
+            <p>Fill in the details to provision a temporary EC2 instance.</p>
+        </div>
+
+        <div class="card p-4" style="color: white !important;">
+            <form action="/create" method="post">
+                <div class="mb-3">
+                    <label class="form-label" >Instance Name Tag</label>
+                    <input type="text" name="name" class="form-control" placeholder="Production-Web-01" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ubuntu Version</label>
+                        <select name="ami_pattern" class="form-select">
+                            <option value="ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20260610">Ubuntu 24.04 LTS</option>
+                            <option value="ubuntu/images/hvm-ssd-gp3/ubuntu-resolute-26.04-amd64-server-20260421">Ubuntu 26.04</option>
+                        </select>
+                        <div class="form-text text-white">Select version to auto-resolve AMI ID.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Instance Type</label>
+                        <select name="instance_type" class="form-select">
+                            {% for type in instance_types %}
+                                <option value="{{ type }}">{{ type }} {% if type in ['t2.micro', 't3.micro'] %}(Free Tier){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Key-Pair</label>
+                    <select name="key_name" class="form-select" required>
+                        <option value="">Select a Key Pair</option>
+                        {% for key in key_pairs %}
+                            <option value="{{ key }}">{{ key }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Subnet (Optional)</label>
+                    <select name="subnet_id" class="form-select">
+                        <option value="">Default Subnet</option>
+                        {% for sn in subnets %}
+                            <option value="{{ sn.id }}">{{ sn.az }} - {{ sn.cidr }} ({{ sn.id }}/{{ sn.vpc_id }})</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text text-white">Recommended: Match the VPC ID with your Security Group.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Security Group</label>
+                    <select name="sg_id" class="form-select" required>
+                        <option value="">Select Security Group</option>
+                        {% for sg in security_groups %}
+                            <option value="{{ sg.id }}">{{ sg.name }} ({{ sg.id }} / {{ sg.vpc_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Self-Termination Timer (Expiry)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-light"><i class="bi bi-clock-history"></i></span>
+                        <select name="expiry" class="form-select">
+                            <option value="60">1 Hour</option>
+                            <option value="120">2 Hours</option>
+                            <option value="240">4 Hours</option>
+                            <option value="480">8 Hours</option>
+                            <option value="1440">1 Day</option>
+                            <option value="0">Never (Manual)</option>
+                        </select>
+                    </div>
+                    <div class="form-text">Instance will be automatically terminated after this duration.</div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary py-3">
+                        <i class="bi bi-rocket-takeoff me-2"></i>Provision AWS Resource
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
